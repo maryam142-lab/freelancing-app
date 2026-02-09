@@ -4,7 +4,7 @@ import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
 import toast from 'react-hot-toast';
 
-import axios from 'axios';
+import api from '../api';
 
 const PostProject = () => {
   const user = JSON.parse(localStorage.getItem('user'));
@@ -33,7 +33,7 @@ const PostProject = () => {
     setLoading(true);
     
     try {
-      await axios.post('http://localhost:5000/api/projects', {
+      await api.post('/projects', {
         ...formData,
         clientId: userId
       });
@@ -165,3 +165,5 @@ const PostProject = () => {
 };
 
 export default PostProject;
+
+

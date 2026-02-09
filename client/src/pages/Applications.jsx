@@ -3,7 +3,7 @@ import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 
 const Applications = () => {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ const Applications = () => {
   useEffect(() => {
     const fetchApplications = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/projects/client/${userId}`);
+        const res = await api.get(`/projects/client/${userId}`);
         setProjects(res.data);
       } catch (error) {
         console.error('Error fetching applications:', error);
@@ -34,12 +34,12 @@ const Applications = () => {
     try {
       let res;
       try {
-        res = await axios.post(`http://localhost:5000/api/projects/${projectId}/accept-bid`, {
+        res = await api.post(`/projects/${projectId}/accept-bid`, {
           freelancerId: freelancerId
         });
       } catch (err) {
         if (err.response?.status === 404) {
-          res = await axios.post(`http://localhost:5000/api/projects/accept-bid/${projectId}`, {
+          res = await api.post(`/projects/accept-bid/${projectId}`, {
             freelancerId: freelancerId
           });
         } else {
@@ -62,7 +62,7 @@ const Applications = () => {
 
   const handleChat = async (freelancerId) => {
     try {
-      const res = await axios.post('http://localhost:5000/api/chat/conversations', {
+      const res = await api.post('/chat/conversations', {
         senderId: userId,
         receiverId: freelancerId
       });
@@ -149,3 +149,5 @@ const Applications = () => {
 };
 
 export default Applications;
+
+

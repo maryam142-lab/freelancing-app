@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import { useSearchParams } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
 
@@ -15,6 +15,7 @@ const Messages = () => {
   const scrollRef = useRef();
   const currentChatRef = useRef();
   const [searchParams] = useSearchParams();
+  const socketUrl = import.meta.env.VITE_SOCKET_URL;
   
   const user = JSON.parse(localStorage.getItem('user'));
   const userId = user?._id || user?.id;
@@ -24,7 +25,8 @@ const Messages = () => {
   }, [currentChat]);
 
   useEffect(() => {
-    socket.current = io("http://localhost:5000");
+    if (!socketUrl) return;
+    socket.current = io(socketUrl);
     socket.current.on("getMessage", (data) => {
       const incomingMsg = {
         senderId: data.senderId,
@@ -36,10 +38,11 @@ const Messages = () => {
         setMessages((prev) => [...prev, incomingMsg]);
       }
     });
-  }, []);
+  }, [socketUrl]);
 
   useEffect(() => {
     if (!userId) return;
+    if (!socket.current) return;
     socket.current.emit("addUser", userId);
     socket.current.on("getUsers", (users) => {
       setOnlineUsers(users);
@@ -49,7 +52,7 @@ const Messages = () => {
   useEffect(() => {
     const getConversations = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/chat/conversations/${userId}`);
+        const res = await api.get(`/chat/conversations/${userId}`);
         setConversations(res.data);
       } catch (err) {
         console.log(err);
@@ -71,13 +74,13 @@ const Messages = () => {
             setCurrentChat(existing);
             return;
           }
-          const res = await axios.get(`http://localhost:5000/api/chat/conversations/id/${conversationId}`);
+          const res = await api.get(`/chat/conversations/id/${conversationId}`);
           setCurrentChat(res.data);
           return;
         }
 
         if (otherUserId) {
-          const res = await axios.post('http://localhost:5000/api/chat/conversations', {
+          const res = await api.post('/chat/conversations', {
             senderId: userId,
             receiverId: otherUserId
           });
@@ -94,7 +97,7 @@ const Messages = () => {
   useEffect(() => {
     const getMessages = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/chat/messages/${currentChat?._id}`);
+        const res = await api.get(`/chat/messages/${currentChat?._id}`);
         setMessages(res.data);
       } catch (err) {
         console.log(err);
@@ -117,14 +120,16 @@ const Messages = () => {
       (member) => member._id !== userId
     )._id;
 
-    socket.current.emit("sendMessage", {
-      senderId: userId,
-      receiverId,
-      text: newMessage,
-    });
+    if (socket.current) {
+      socket.current.emit("sendMessage", {
+        senderId: userId,
+        receiverId,
+        text: newMessage,
+      });
+    }
 
     try {
-      const res = await axios.post("http://localhost:5000/api/chat/messages", message);
+      const res = await api.post("/chat/messages", message);
       setMessages([...messages, res.data]);
       setNewMessage("");
     } catch (err) {
@@ -253,3 +258,5 @@ const Messages = () => {
 };
 
 export default Messages;
+
+

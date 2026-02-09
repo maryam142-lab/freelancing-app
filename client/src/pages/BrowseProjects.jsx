@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
-import axios from 'axios';
+import api from '../api';
 
 const BrowseProjects = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -13,7 +13,7 @@ const BrowseProjects = () => {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const res = await axios.get('http://localhost:5000/api/projects');
+        const res = await api.get('/projects');
         setProjects(res.data);
       } catch (error) {
         console.error('Error fetching projects:', error);
@@ -127,3 +127,5 @@ const BrowseProjects = () => {
 };
 
 export default BrowseProjects;
+
+

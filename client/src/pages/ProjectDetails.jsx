@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
 import toast from 'react-hot-toast';
-import axios from 'axios';
+import api from '../api';
 
 const ProjectDetails = () => {
   const { id } = useParams();
@@ -20,7 +20,7 @@ const ProjectDetails = () => {
   useEffect(() => {
     const fetchProject = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/projects/${id}`);
+        const res = await api.get(`/projects/${id}`);
         setProject(res.data);
       } catch (error) {
         console.error('Error fetching project:', error);
@@ -45,7 +45,7 @@ const ProjectDetails = () => {
     
     setIsSubmitting(true);
     try {
-      await axios.post(`http://localhost:5000/api/projects/${id}/bid`, {
+      await api.post(`/projects/${id}/bid`, {
         freelancerId: userId,
         amount: price,
         proposal: proposal
@@ -211,3 +211,5 @@ const ProjectDetails = () => {
 };
 
 export default ProjectDetails;
+
+

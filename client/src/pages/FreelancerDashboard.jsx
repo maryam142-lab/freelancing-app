@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
-import axios from 'axios';
+import api from '../api';
 
 const FreelancerDashboard = ({ user }) => {
   const userId = user?._id || user?.id;
@@ -14,7 +14,7 @@ const FreelancerDashboard = ({ user }) => {
   useEffect(() => {
     const fetchBids = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/projects/freelancer/${userId}`);
+        const res = await api.get(`/projects/freelancer/${userId}`);
         setBids(res.data);
       } catch (error) {
         console.error('Error fetching bids:', error);
@@ -28,7 +28,7 @@ const FreelancerDashboard = ({ user }) => {
   useEffect(() => {
     const fetchPayments = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/payments/freelancer/${userId}`);
+        const res = await api.get(`/payments/freelancer/${userId}`);
         setPayments(res.data);
       } catch (error) {
         console.error('Error fetching payments:', error);
@@ -41,10 +41,10 @@ const FreelancerDashboard = ({ user }) => {
 
   const handleCompleteMilestone = async (projectId, milestoneId) => {
     try {
-      await axios.post(`http://localhost:5000/api/projects/${projectId}/milestones/${milestoneId}/complete`, {
+      await api.post(`/projects/${projectId}/milestones/${milestoneId}/complete`, {
         freelancerId: userId
       });
-      const res = await axios.get(`http://localhost:5000/api/payments/freelancer/${userId}`);
+      const res = await api.get(`/payments/freelancer/${userId}`);
       setPayments(res.data);
     } catch (error) {
       console.error('Error completing milestone:', error);
@@ -206,3 +206,5 @@ const FreelancerDashboard = ({ user }) => {
 };
 
 export default FreelancerDashboard;
+
+

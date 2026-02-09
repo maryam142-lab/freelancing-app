@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
-import axios from 'axios';
+import api from '../api';
 
 const MyBids = () => {
   const user = JSON.parse(localStorage.getItem('user'));
@@ -12,7 +12,7 @@ const MyBids = () => {
   useEffect(() => {
     const fetchBids = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/projects/freelancer/${userId}`);
+        const res = await api.get(`/projects/freelancer/${userId}`);
         setBids(res.data);
       } catch (error) {
         console.error('Error fetching bids:', error);
@@ -76,3 +76,5 @@ const MyBids = () => {
 };
 
 export default MyBids;
+
+

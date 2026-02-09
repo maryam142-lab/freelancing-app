@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
 import toast from 'react-hot-toast';
-import axios from 'axios';
+import api from '../api';
 
 const Payment = () => {
   const [user] = useState(JSON.parse(localStorage.getItem('user')) || {});
@@ -20,8 +20,8 @@ const Payment = () => {
       if (!userId) return;
       try {
         const [projectsRes, paymentsRes] = await Promise.all([
-          axios.get(`http://localhost:5000/api/projects/client/${userId}`),
-          axios.get(`http://localhost:5000/api/payments/client/${userId}`)
+          api.get(`/projects/client/${userId}`),
+          api.get(`/payments/client/${userId}`)
         ]);
         const activeProjects = projectsRes.data.filter(p => p.assignedFreelancer);
         setProjects(activeProjects);
@@ -45,7 +45,7 @@ const Payment = () => {
     }
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:5000/api/payments', {
+      const res = await api.post('/payments', {
         projectId: selectedProjectId,
         clientId: userId,
         title: milestoneTitle,
@@ -67,7 +67,7 @@ const Payment = () => {
   const handleMarkCompleted = async () => {
     if (!selectedProjectId) return;
     try {
-      const res = await axios.post(`http://localhost:5000/api/projects/${selectedProjectId}/complete`, {
+      const res = await api.post(`/projects/${selectedProjectId}/complete`, {
         clientId: userId
       });
       setProjects(prev => prev.map(p => p._id === selectedProjectId ? res.data.project : p));
@@ -238,3 +238,5 @@ const Payment = () => {
 };
 
 export default Payment;
+
+

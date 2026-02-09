@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import DashboardNavbar from '../components/DashboardNavbar';
-import axios from 'axios';
+import api from '../api';
 
 const ClientDashboard = ({ user }) => {
   const [projects, setProjects] = useState([]);
@@ -17,7 +17,7 @@ const ClientDashboard = ({ user }) => {
         return;
       }
       try {
-        const res = await axios.get(`http://localhost:5000/api/projects/client/${userId}`);
+        const res = await api.get(`/projects/client/${userId}`);
         setProjects(res.data);
       } catch (error) {
         console.error('Error fetching projects:', error);
@@ -177,3 +177,5 @@ const ClientDashboard = ({ user }) => {
 };
 
 export default ClientDashboard;
+
+
